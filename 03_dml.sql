@@ -17,7 +17,7 @@
 --   inventory     I001 Laptop, serialised, at least 1 in stock
 --                 I002 Laptop, serialised
 --                 I003 Accessory, not serialised, at least 2 in stock
---                 at least one Monitor that has already been sold
+--                 I004 Monitor that has already been sold
 --   serial_unit   LNV-I001-01 (item I001, 'In stock')
 --   supply_order  SO010 (item I002, QtyOrdered 2, QtyReceived 0, 'Ordered')
 --                 at least one 'Cancelled' order
@@ -105,10 +105,11 @@ WHERE  r.ReturnID = 'R001';
 -- D04 · Change a price (10% off all monitors)
 -- Shows: P3 (old invoices keep the price that was charged)
 -- Expect: CurrentPrice drops by 10%, InvoicePrice stays the same.
+--         The UPDATE changes every monitor; the check shows one (I004).
 -- =====================================================================
 SELECT 'BEFORE' AS Stage, i.ItemID, i.ItemName, i.UnitPrice AS CurrentPrice, l.PurchaseID, l.UnitPrice AS InvoicePrice
 FROM   inventory i JOIN purchase_line l ON l.ItemID = i.ItemID
-WHERE  i.Category = 'Monitor'
+WHERE  i.ItemID = 'I004'
 ORDER  BY i.ItemID, l.PurchaseID;
 
 UPDATE inventory
@@ -118,7 +119,7 @@ COMMIT;
 
 SELECT 'AFTER' AS Stage, i.ItemID, i.ItemName, i.UnitPrice AS CurrentPrice, l.PurchaseID, l.UnitPrice AS InvoicePrice
 FROM   inventory i JOIN purchase_line l ON l.ItemID = i.ItemID
-WHERE  i.Category = 'Monitor'
+WHERE  i.ItemID = 'I004'
 ORDER  BY i.ItemID, l.PurchaseID;
 
 
