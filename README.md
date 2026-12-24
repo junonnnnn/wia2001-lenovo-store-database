@@ -7,13 +7,19 @@ Store, Mid Valley Megamall. The full plan, including the setup steps, is in
 
 **Due:** Week 14 · report `OCC7-3.pdf` + video (7 minutes or less) + peer evaluation form, submitted by the group leader on SPECTRUM.
 
+## Status
+
+All seven scripts are finished and run together, and every screenshot is in
+`screenshots/`. The SQL files `01`, `02`, `04`, `05` and `06` changed in the latest
+update, so **pull, then run `00_run_all.sql` again** before using your database.
+
 ## Team and file owners
 
 Only the owner edits a file. Everyone else leaves a comment or sends the fix to the owner.
 
 | Member | Matric no. | Owns | Checks |
 | --- | --- | --- | --- |
-| Yong Jun Onn (leader) | 25057268 | `00_run_all.sql`, `01_ddl.sql`, `05_views_triggers.sql` (all done), this README | `02_seed.sql` |
+| Yong Jun Onn (leader) | 25057268 | `00_run_all.sql`, `01_ddl.sql`, `05_views_triggers.sql`, this README | `02_seed.sql` |
 | Peng Yi Hao | 25064447 | `02_seed.sql` | `03_dml.sql` |
 | Chu Xuan Pei | 25068908 | `03_dml.sql` | `04_queries.sql` |
 | Kan Hoi Yeng (Janesa) | 25069318 | `04_queries.sql` | `06_tests.sql` |
@@ -35,8 +41,8 @@ Setup done (leader ticks off):
 
 - [x] Yong Jun Onn
 - [x] Chu Xuan Pei
-- [ ] Kan Hoi Yeng (Janesa)
-- [ ] Peng Yi Hao
+- [x] Kan Hoi Yeng (Janesa)
+- [x] Peng Yi Hao
 - [x] Yughendraa Karmukilan
 
 ## Folder layout
@@ -46,15 +52,15 @@ Setup done (leader ticks off):
 | `00_run_all.sql` | Rebuilds everything from scratch: 01 → 05 → 02, then prints row counts |
 | `01_ddl.sql` | DROP and CREATE of the 9 tables, all constraints, ALTER examples |
 | `02_seed.sql` | Sample data (INSERT) |
-| `03_dml.sql` | Business scenarios: sale, receiving stock, refund, price change, deletes |
+| `03_dml.sql` | D01–D07, business scenarios: sale, receiving stock, refund, price change, deactivating staff, deletes |
 | `04_queries.sql` | Q1–Q11, at least one per user requirement |
-| `05_views_triggers.sql` | Views for calculated values; triggers for cross-table rules |
-| `06_tests.sql` | T01–T22, one passing and one failing statement per rule |
+| `05_views_triggers.sql` | 3 views for calculated values; 4 triggers for cross-table rules |
+| `06_tests.sql` | T01–T22: 16 tests that must be refused with an error, 6 that must pass (T09, T10, T14, T15, T16, T22) |
 | `challenge_log.md` | Every error we hit and how we fixed it (goes into the report) |
 | `screenshots/tables/` | One screenshot per filled table, named `STAFF.png`, `CUSTOMER.png`, … Long tables continue in `SERIAL_UNIT_2.png` and `PURCHASE_LINE_2.png` |
 | `screenshots/dml/` | Before/after screenshots of the `03` scenarios, named `D01.png`, `D02.png`, … |
 | `screenshots/queries/` | One screenshot per query, named `Q01.png`, `Q02.png`, … Q8 is `Q08a.png` and `Q08b.png` |
-| `screenshots/tests/` | One screenshot per test, named `T01.png`, `T02.png`, … |
+| `screenshots/tests/` | One screenshot per test, named `T01.png`, `T02.png`, … T22 is `T22a.png` and `T22b.png` |
 | `docs/` | The Assignment 2 plan |
 
 ## How to run
@@ -66,16 +72,17 @@ Setup done (leader ticks off):
 
 ## Screenshots for the report
 
-About 48 in total. The setup check from step 2e goes in the group chat only, not here.
+All 54 are taken. If a script changes, retake the ones it affects, following the steps below.
+The setup check from step 2e goes in the group chat only, not here.
 
 | Owner | Folder | What to capture | Count |
 | --- | --- | --- | --- |
-| Peng Yi Hao | `screenshots/tables/` | `SELECT * FROM <table>;` for each of the 9 tables (`STAFF`, `CUSTOMER`, `SUPPLIER`, `INVENTORY`, `SERIAL_UNIT`, `SUPPLY_ORDER`, `PURCHASE`, `PURCHASE_LINE`, `RETURN_REFUND`), plus `ROW_COUNTS.png` of the row counts at the end of `00_run_all.sql` | 10 |
-| Chu Xuan Pei | `screenshots/dml/` | Each scenario in `03`: the value before, the statement, the value after. For example, a sale: `QtyOnHand` before, the INSERTs, `QtyOnHand` after. Same for receiving a supply order, approving a refund, the price change, deactivating staff and the deletes | 6–8 |
-| Kan Hoi Yeng (Janesa) | `screenshots/queries/` | Q1–Q11, each showing the SQL and its result grid | 11 |
-| Yughendraa Karmukilan | `screenshots/tests/` | T01–T22, each showing the statement and the error or result. For the passing tests (T09, T10, T15, T16, T22), show the before and after values too, as `T09a.png` and `T09b.png` if they don't fit in one | 22 |
+| Peng Yi Hao | `screenshots/tables/` | `SELECT * FROM <table>;` for each of the 9 tables (`STAFF`, `CUSTOMER`, `SUPPLIER`, `INVENTORY`, `SERIAL_UNIT`, `SUPPLY_ORDER`, `PURCHASE`, `PURCHASE_LINE`, `RETURN_REFUND`), plus `ROW_COUNTS.png` of the row counts at the end of `00_run_all.sql`. `SERIAL_UNIT` and `PURCHASE_LINE` take two each | 12 |
+| Chu Xuan Pei | `screenshots/dml/` | Each scenario in `03`: the value before, the statement, the value after. For example, a sale: `QtyOnHand` before, the INSERTs, `QtyOnHand` after. Same for receiving a supply order, approving a refund, the price change, deactivating staff and the deletes | 7 |
+| Kan Hoi Yeng (Janesa) | `screenshots/queries/` | Q1–Q11, each showing the SQL and its result grid. Q8 takes two | 12 |
+| Yughendraa Karmukilan | `screenshots/tests/` | T01–T22, each showing the statement and the error or result. For T09, T10, T15 and T16, show the before and after values too. T22 takes two | 23 |
 
-How to take them, so they all match:
+How to retake them, so they all match:
 
 1. **Rebuild first.** Run `00_run_all.sql` just before, so everyone's data comes from the same seed.
 2. **Connected as `lenovo_store`**, never SYSTEM, with the connection name visible in the shot.
@@ -95,25 +102,25 @@ How to take them, so they all match:
 
 ## Decisions
 
-The scripts already follow the answers marked "as built". Confirm those with the team.
+All settled, and the scripts follow them.
 
 | Question | Decision |
 | --- | --- |
-| Everyone on 26ai Free + SQL Developer 26.2? Fallback for anyone who can't install? | |
-| Can a serial unit be sold more than once (SERIAL_UNIT to PURCHASE_LINE 0..1 or 0..N)? | As built: yes, 0..N. A resaleable return goes back to 'In stock' and can be sold again |
-| Which return reasons does BR6 allow? | As built: Defective, Wrong item, Damaged |
-| ReorderLevel limited to 3–5? | As built: yes (`ck_inv_reorder`) |
-| Whose laptop runs the live demo in the video? | |
+| Everyone on 26ai Free + SQL Developer 26.2? Fallback for anyone who can't install? | Yes, everyone is on both. No fallback needed |
+| Can a serial unit be sold more than once (SERIAL_UNIT to PURCHASE_LINE 0..1 or 0..N)? | Yes, 0..N. A resaleable return goes back to 'In stock' and can be sold again |
+| Which return reasons does BR6 allow? | Defective, Wrong item, Damaged |
+| ReorderLevel limited to 3–5? | Yes (`ck_inv_reorder`) |
+| Whose laptop runs the live demo in the video? | Yong Jun Onn's |
 
-## Timeline (count back from Week 14)
+## Timeline (due Week 14)
 
-| Milestone | Owner | Due | Done |
-| --- | --- | --- | --- |
-| Everyone's setup checked (step 2e screenshot) | All | | |
-| Design frozen at the step 1 meeting | All | | |
-| `01_ddl.sql` runs cleanly | Yong Jun Onn | | Yes |
-| `02`–`05` written and run with `00_run_all.sql` (`03` is tested once `02` has data) | Owners | | Yes |
-| `06_tests.sql` run on a clean rebuild, screenshots taken | Yughendraa Karmukilan | | Yes |
-| Video recorded and edited (7 minutes or less) | All / Yughendraa Karmukilan | | |
-| Report sections merged into `OCC7-3.pdf` | Yong Jun Onn | | |
-| Submitted with peer evaluation form | Yong Jun Onn | Week 14 | |
+| Milestone | Owner | Done |
+| --- | --- | --- |
+| Everyone's setup checked (step 2e screenshot) | All | Yes |
+| Design frozen at the step 1 meeting | All | Yes |
+| `01_ddl.sql` runs cleanly | Yong Jun Onn | Yes |
+| `02`–`05` written and run with `00_run_all.sql` (`03` is tested once `02` has data) | Owners | Yes |
+| `06_tests.sql` run on a clean rebuild, screenshots taken | Yughendraa Karmukilan | Yes |
+| Video recorded and edited (7 minutes or less) | All / Yughendraa Karmukilan | Yes |
+| Report sections merged into `OCC7-3.pdf` | Yong Jun Onn | Yes |
+| Submitted with peer evaluation form | Yong Jun Onn | Yes |
