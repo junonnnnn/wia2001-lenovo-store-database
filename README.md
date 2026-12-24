@@ -33,11 +33,11 @@ one, are in the plan, section "Environment setup (step 2)":
 
 Setup done (leader ticks off):
 
-- [ ] Yong Jun Onn
-- [ ] Chu Xuan Pei
+- [x] Yong Jun Onn
+- [x] Chu Xuan Pei
 - [ ] Kan Hoi Yeng (Janesa)
 - [ ] Peng Yi Hao
-- [ ] Yughendraa Karmukilan
+- [x] Yughendraa Karmukilan
 
 ## Folder layout
 
@@ -51,9 +51,9 @@ Setup done (leader ticks off):
 | `05_views_triggers.sql` | Views for calculated values; triggers for cross-table rules |
 | `06_tests.sql` | T01–T22, one passing and one failing statement per rule |
 | `challenge_log.md` | Every error we hit and how we fixed it (goes into the report) |
-| `screenshots/tables/` | One screenshot per filled table, named `STAFF.png`, `CUSTOMER.png`, … |
+| `screenshots/tables/` | One screenshot per filled table, named `STAFF.png`, `CUSTOMER.png`, … Long tables continue in `SERIAL_UNIT_2.png` and `PURCHASE_LINE_2.png` |
 | `screenshots/dml/` | Before/after screenshots of the `03` scenarios, named `D01.png`, `D02.png`, … |
-| `screenshots/queries/` | One screenshot per query, named `Q01.png`, `Q02.png`, … |
+| `screenshots/queries/` | One screenshot per query, named `Q01.png`, `Q02.png`, … Q8 is `Q08a.png` and `Q08b.png` |
 | `screenshots/tests/` | One screenshot per test, named `T01.png`, `T02.png`, … |
 | `docs/` | The Assignment 2 plan |
 
@@ -79,7 +79,7 @@ How to take them, so they all match:
 
 1. **Rebuild first.** Run `00_run_all.sql` just before, so everyone's data comes from the same seed.
 2. **Connected as `lenovo_store`**, never SYSTEM, with the connection name visible in the shot.
-3. **SQL and output in the same shot.** A result with no query above it proves nothing.
+3. **SQL and output in the same shot.** A result with no query above it proves nothing. Paste only the statements into the `lenovo_store` worksheet, **without the `--` comments**.
 4. **Errors: run with F5** so the Script Output shows the full `ORA-xxxxx` message with the constraint or trigger name. **Queries: Ctrl+Enter** so the result shows as a grid.
 5. **Win+Shift+S**, capture the whole SQL Developer window. Don't cut off error text. Cropping is done later in the report.
 6. **PNG only**, named exactly as in the table above, committed to this folder (not only sent in the group chat).
@@ -93,14 +93,16 @@ How to take them, so they all match:
 5. Every error you hit goes into `challenge_log.md`, with its fix.
 6. 15-minute check-in twice a week until all scripts run together.
 
-## Decisions (fill in at the step 1 meeting)
+## Decisions
+
+The scripts already follow the answers marked "as built". Confirm those with the team.
 
 | Question | Decision |
 | --- | --- |
 | Everyone on 26ai Free + SQL Developer 26.2? Fallback for anyone who can't install? | |
-| Can a serial unit be sold more than once (SERIAL_UNIT to PURCHASE_LINE 0..1 or 0..N)? | |
-| Which return reasons does BR6 allow? | |
-| ReorderLevel limited to 3–5? | |
+| Can a serial unit be sold more than once (SERIAL_UNIT to PURCHASE_LINE 0..1 or 0..N)? | As built: yes, 0..N. A resaleable return goes back to 'In stock' and can be sold again |
+| Which return reasons does BR6 allow? | As built: Defective, Wrong item, Damaged |
+| ReorderLevel limited to 3–5? | As built: yes (`ck_inv_reorder`) |
 | Whose laptop runs the live demo in the video? | |
 
 ## Timeline (count back from Week 14)
@@ -109,9 +111,9 @@ How to take them, so they all match:
 | --- | --- | --- | --- |
 | Everyone's setup checked (step 2e screenshot) | All | | |
 | Design frozen at the step 1 meeting | All | | |
-| `01_ddl.sql` runs cleanly | Yong Jun Onn | | |
-| `02`–`05` written and run with `00_run_all.sql` (`03` is tested once `02` has data) | Owners | | |
-| `06_tests.sql` run on a clean rebuild, screenshots taken | Yughendraa Karmukilan | | |
+| `01_ddl.sql` runs cleanly | Yong Jun Onn | | Yes |
+| `02`–`05` written and run with `00_run_all.sql` (`03` is tested once `02` has data) | Owners | | Yes |
+| `06_tests.sql` run on a clean rebuild, screenshots taken | Yughendraa Karmukilan | | Yes |
 | Video recorded and edited (7 minutes or less) | All / Yughendraa Karmukilan | | |
 | Report sections merged into `OCC7-3.pdf` | Yong Jun Onn | | |
 | Submitted with peer evaluation form | Yong Jun Onn | Week 14 | |

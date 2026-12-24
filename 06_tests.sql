@@ -232,19 +232,21 @@ INSERT INTO purchase_line (PurchaseID, LineNo, ItemID, SerialNo, Quantity, UnitP
 VALUES ('ZTP22', 1, 'ZTACC', NULL, 2, 50);
 
 -- (a) Q8 logic, for today only
-SELECT d.SaleDate, d.GrossSales, d.Discounts, NVL(r.Refunds, 0) AS Refunds,
-       d.GrossSales - d.Discounts - NVL(r.Refunds, 0) AS NetSales
+SELECT NVL(d.SaleDate, r.RefundDate) AS ReportDate,
+       NVL(d.GrossSales, 0) AS GrossSales, NVL(d.Discounts, 0) AS Discounts,
+       NVL(r.Refunds, 0) AS Refunds,
+       NVL(d.GrossSales, 0) - NVL(d.Discounts, 0) - NVL(r.Refunds, 0) AS NetSales
 FROM  (SELECT TRUNC(PurchaseDateTime) AS SaleDate,
               SUM(Subtotal) AS GrossSales, SUM(DiscountAmount) AS Discounts
        FROM   v_invoice_total
        GROUP  BY TRUNC(PurchaseDateTime)) d
-LEFT JOIN
+FULL OUTER JOIN
       (SELECT TRUNC(ReturnDate) AS RefundDate, SUM(RefundAmount) AS Refunds
        FROM   return_refund
        WHERE  Status = 'Approved'
        GROUP  BY TRUNC(ReturnDate)) r
   ON r.RefundDate = d.SaleDate
-WHERE d.SaleDate = TRUNC(SYSDATE);
+WHERE NVL(d.SaleDate, r.RefundDate) = TRUNC(SYSDATE);
 
 -- (b) manual SUM straight from the base tables, same day
 SELECT (SELECT SUM(l.Quantity * l.UnitPrice)

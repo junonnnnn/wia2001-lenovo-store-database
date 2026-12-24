@@ -5,24 +5,18 @@
 -- Run as:   lenovo_store (never SYSTEM), with F5 (Run Script)
 -- Rule:     only the owner edits this file; others comment or send fixes.
 -- ---------------------------------------------------------------------
--- To do:
---   Insert order: the manager (SupervisorID NULL), then supervisors, then other staff;
---     then customers, suppliers, inventory (opening QtyOnHand), serial units ('In stock');
---     then supply orders, purchases and their lines, and returns last.
---   Suggested counts: 8 staff, 15 customers, 6 suppliers, 25 items, 40 serial units,
---     15 supply orders, 30 purchases, about 60 purchase lines, 6 returns.
---   Dates: TO_DATE('2026-11-20 14:05','YYYY-MM-DD HH24:MI'). Spread purchases over
---     at least 3 days and 2 months, so the daily and monthly reports have something to group.
---   Returns: within 7 days of the purchase, laptop lines only (BR6); include one
---     rejected and one pending return.
---   The triggers from 05 are loaded before this file (see 00_run_all.sql), so
---     purchase lines reduce stock as they are inserted.
---   End the file with COMMIT;
+-- Runs inside 00_run_all.sql, after 01 and 05. The triggers are already
+--   loaded, so purchase lines copy the price, reduce stock and mark serial
+--   units Sold as they are inserted.
+-- Insert order: staff, customers, suppliers, inventory (opening QtyOnHand),
+--   serial units, supply orders, purchases, purchase lines, returns.
+-- Rows other scripts depend on: see the top of 03_dml.sql.
+-- Rows that give the reports in 04 something to show:
+--   P002, P014  have a discount (Q8)
+--   P022, P026  are walk-in sales with no customer (BR2)
+--   R003        is an approved refund (Q6, Q8)
+--   I026        has never been sold (Q11)
 -- =====================================================================
-
--- Example:
--- INSERT INTO staff (StaffID, FullName, PhoneNo, Username, PasswordHash, Role, SupervisorID, IncentiveRate)
--- VALUES ('S001', 'Manager Name', '0123456789', 'manager1', 'hash', 'Manager', NULL, 1.5);
 
 -- =====================================================================
 -- STAFF (8 rows)
@@ -70,7 +64,7 @@ INSERT INTO supplier (SupplierID, SupplierName, PhoneNo, Email) VALUES ('SUP004'
 INSERT INTO supplier (SupplierID, SupplierName, PhoneNo, Email) VALUES ('SUP005', 'Apex Accessories', '0370001005', 'orders@apexaccessories.example.com');
 INSERT INTO supplier (SupplierID, SupplierName, PhoneNo, Email) VALUES ('SUP006', 'Smart Office Solutions', '0370001006', 'contact@smartoffice.example.com');
 
--- INVENTORY (25 rows)
+-- INVENTORY (26 rows; I026 intentionally has no sales for Q11)
 INSERT INTO inventory (ItemID, Barcode, ItemName, ModelNumber, Category, Brand, IsSerialised, UnitPrice, QtyOnHand, ReorderLevel, Status) VALUES ('I001', 'BAR-I001', 'Lenovo ThinkPad X1 Carbon', '21HM0001MY', 'Laptop', 'Lenovo', 'Y', 4299.00, 4, 3, 'Active');
 INSERT INTO inventory (ItemID, Barcode, ItemName, ModelNumber, Category, Brand, IsSerialised, UnitPrice, QtyOnHand, ReorderLevel, Status) VALUES ('I002', 'BAR-I002', 'Lenovo Legion 5', '83DG0002MY', 'Laptop', 'Lenovo', 'Y', 4999.00, 4, 3, 'Active');
 INSERT INTO inventory (ItemID, Barcode, ItemName, ModelNumber, Category, Brand, IsSerialised, UnitPrice, QtyOnHand, ReorderLevel, Status) VALUES ('I003', 'BAR-I003', 'Lenovo 65W USB-C Charger', 'GX20Z46240', 'Accessory', 'Lenovo', 'N', 199.00, 60, 4, 'Active');
@@ -96,6 +90,7 @@ INSERT INTO inventory (ItemID, Barcode, ItemName, ModelNumber, Category, Brand, 
 INSERT INTO inventory (ItemID, Barcode, ItemName, ModelNumber, Category, Brand, IsSerialised, UnitPrice, QtyOnHand, ReorderLevel, Status) VALUES ('I023', 'BAR-I023', 'Lenovo Tab M10', 'ZAAJ0023MY', 'Tablet', 'Lenovo', 'N', 799.00, 20, 4, 'Active');
 INSERT INTO inventory (ItemID, Barcode, ItemName, ModelNumber, Category, Brand, IsSerialised, UnitPrice, QtyOnHand, ReorderLevel, Status) VALUES ('I024', 'BAR-I024', 'Lenovo Backpack', 'GX41C024MY', 'Accessory', 'Lenovo', 'N', 199.00, 30, 4, 'Active');
 INSERT INTO inventory (ItemID, Barcode, ItemName, ModelNumber, Category, Brand, IsSerialised, UnitPrice, QtyOnHand, ReorderLevel, Status) VALUES ('I025', 'BAR-I025', 'Lenovo ThinkCentre M90', '11T70025MY', 'Desktop', 'Lenovo', 'N', 4299.00, 20, 3, 'Active');
+INSERT INTO inventory (ItemID, Barcode, ItemName, ModelNumber, Category, Brand, IsSerialised, UnitPrice, QtyOnHand, ReorderLevel, Status) VALUES ('I026', 'BAR-I026', 'Lenovo Webcam', '4XC1026MY', 'Accessory', 'Lenovo', 'N', 259.00, 10, 4, 'Active');
 
 -- SERIAL_UNIT (44 rows; one row per serialised physical unit)
 INSERT INTO serial_unit (SerialNo, ItemID, Status) VALUES ('LNV-I001-01', 'I001', 'In stock');
@@ -162,7 +157,7 @@ INSERT INTO supply_order (SupplyOrderID, SupplierInvoiceNo, SupplierID, ItemID, 
 
 -- PURCHASE (30 rows; dates cover September, October and November)
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P001', TO_DATE('2026-11-20 14:05','YYYY-MM-DD HH24:MI'), 'C001', 'S003', 'Card');
-INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P002', TO_DATE('2026-11-18 11:20','YYYY-MM-DD HH24:MI'), 'C002', 'S004', 'Cash');
+INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod, DiscountAmount) VALUES ('P002', TO_DATE('2026-11-18 11:20','YYYY-MM-DD HH24:MI'), 'C002', 'S004', 'Cash', 100.00);
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P003', TO_DATE('2026-11-15 16:40','YYYY-MM-DD HH24:MI'), 'C003', 'S003', 'E-wallet');
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P004', TO_DATE('2026-11-12 10:15','YYYY-MM-DD HH24:MI'), 'C004', 'S005', 'Card');
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P005', TO_DATE('2026-10-15 13:30','YYYY-MM-DD HH24:MI'), 'C005', 'S006', 'Online banking');
@@ -174,7 +169,7 @@ INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, Payment
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P011', TO_DATE('2026-11-10 10:05','YYYY-MM-DD HH24:MI'), 'C011', 'S007', 'Card');
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P012', TO_DATE('2026-11-08 16:20','YYYY-MM-DD HH24:MI'), 'C012', 'S003', 'E-wallet');
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P013', TO_DATE('2026-11-05 11:35','YYYY-MM-DD HH24:MI'), 'C013', 'S004', 'Online banking');
-INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P014', TO_DATE('2026-11-02 13:15','YYYY-MM-DD HH24:MI'), 'C014', 'S005', 'Card');
+INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod, DiscountAmount) VALUES ('P014', TO_DATE('2026-11-02 13:15','YYYY-MM-DD HH24:MI'), 'C014', 'S005', 'Card', 50.00);
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P015', TO_DATE('2026-10-28 18:00','YYYY-MM-DD HH24:MI'), 'C001', 'S006', 'Cash');
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P016', TO_DATE('2026-10-25 09:30','YYYY-MM-DD HH24:MI'), 'C002', 'S007', 'Card');
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P017', TO_DATE('2026-10-22 14:45','YYYY-MM-DD HH24:MI'), 'C003', 'S003', 'E-wallet');
@@ -182,11 +177,11 @@ INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, Payment
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P019', TO_DATE('2026-10-18 15:10','YYYY-MM-DD HH24:MI'), 'C005', 'S005', 'Cash');
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P020', TO_DATE('2026-10-15 10:40','YYYY-MM-DD HH24:MI'), 'C006', 'S006', 'Online banking');
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P021', TO_DATE('2026-10-12 16:55','YYYY-MM-DD HH24:MI'), 'C007', 'S007', 'Card');
-INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P022', TO_DATE('2026-10-08 11:05','YYYY-MM-DD HH24:MI'), 'C008', 'S003', 'Cash');
+INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P022', TO_DATE('2026-10-08 11:05','YYYY-MM-DD HH24:MI'), NULL, 'S003', 'Cash');
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P023', TO_DATE('2026-10-05 13:50','YYYY-MM-DD HH24:MI'), 'C009', 'S004', 'E-wallet');
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P024', TO_DATE('2026-10-01 17:30','YYYY-MM-DD HH24:MI'), 'C010', 'S005', 'Card');
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P025', TO_DATE('2026-09-28 12:00','YYYY-MM-DD HH24:MI'), 'C011', 'S006', 'Cash');
-INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P026', TO_DATE('2026-09-25 09:15','YYYY-MM-DD HH24:MI'), 'C012', 'S007', 'Card');
+INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P026', TO_DATE('2026-09-25 09:15','YYYY-MM-DD HH24:MI'), NULL, 'S007', 'Card');
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P027', TO_DATE('2026-09-22 14:20','YYYY-MM-DD HH24:MI'), 'C013', 'S003', 'E-wallet');
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P028', TO_DATE('2026-09-20 10:50','YYYY-MM-DD HH24:MI'), 'C014', 'S004', 'Card');
 INSERT INTO purchase (PurchaseID, PurchaseDateTime, CustomerID, StaffID, PaymentMethod) VALUES ('P029', TO_DATE('2026-09-18 16:10','YYYY-MM-DD HH24:MI'), 'C001', 'S005', 'Cash');
@@ -255,6 +250,7 @@ INSERT INTO purchase_line (PurchaseID, LineNo, ItemID, Quantity) VALUES ('P030',
 INSERT INTO purchase_line (PurchaseID, LineNo, ItemID, Quantity) VALUES ('P030', 2, 'I012', 2);
 
 -- RETURN_REFUND (6 rows; R001 is the pending D03 scenario)
+-- Every return starts as Pending or Rejected; R003 is approved by the UPDATE below.
 INSERT INTO return_refund (ReturnID, PurchaseID, LineNo, ReturnDate, QtyReturned, Reason, ItemCondition, Status, ApprovedBy, RefundAmount)
 VALUES ('R001', 'P001', 1, TO_DATE('2026-11-22','YYYY-MM-DD'), 1, 'Defective', 'Defective', 'Pending', NULL, NULL);
 INSERT INTO return_refund (ReturnID, PurchaseID, LineNo, ReturnDate, QtyReturned, Reason, ItemCondition, Status, ApprovedBy, RefundAmount)
@@ -268,5 +264,8 @@ VALUES ('R005', 'P007', 1, TO_DATE('2026-10-08','YYYY-MM-DD'), 1, 'Defective', '
 INSERT INTO return_refund (ReturnID, PurchaseID, LineNo, ReturnDate, QtyReturned, Reason, ItemCondition, Status, ApprovedBy, RefundAmount)
 VALUES ('R006', 'P010', 1, TO_DATE('2026-09-08','YYYY-MM-DD'), 1, 'Wrong item', 'Resaleable', 'Rejected', 'S002', NULL);
 
+-- Approve R003 with an UPDATE, as the store would, so trg_return_rules checks
+-- the approver and marks the serial unit Defective.
+UPDATE return_refund SET Status = 'Approved', ApprovedBy = 'S002', RefundAmount = 3599.00 WHERE ReturnID = 'R003';
 
 COMMIT;

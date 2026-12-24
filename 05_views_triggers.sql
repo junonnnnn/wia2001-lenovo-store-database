@@ -7,11 +7,11 @@
 --           so seeded sales go through the triggers.
 -- Rule:     only the owner edits this file; others comment or send fixes.
 -- ---------------------------------------------------------------------
--- Status:   copied from the plan ("SQL to write") on 14 Dec 2026, with one
---           change: trg_purchase_staff, trg_line_sale and trg_return_rules
---           now end with EXCEPTION WHEN NO_DATA_FOUND THEN NULL, so a bad
---           key gives the foreign-key error (ORA-02291) the tests expect.
---           NOT yet run against Oracle. Expected output when it works:
+-- Status:   run in Oracle AI Database 26ai Free without errors.
+-- Note:     trg_purchase_staff, trg_line_sale and trg_return_rules end with
+--           EXCEPTION WHEN NO_DATA_FOUND THEN NULL, so a bad key gives the
+--           foreign-key error (ORA-02291) that test T03 expects.
+-- Output:   what a clean run shows:
 --             View V_INVOICE_TOTAL created.   (x3 views)
 --             Trigger TRG_PURCHASE_STAFF compiled   (x4 triggers)
 --           "Errors: check compiler log" means a trigger failed to compile;

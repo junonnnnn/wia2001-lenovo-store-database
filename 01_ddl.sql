@@ -3,8 +3,7 @@
 -- Lenovo Exclusive Store, Mid Valley · OCC 7 Team 3 · WIA2001
 -- Owner:    Yong Jun Onn  ·  Checked by: Yughendraa Karmukilan
 -- Run as:   lenovo_store (never SYSTEM), with F5 (Run Script)
--- Status:   draft from the plan, NOT yet run against Oracle.
---           Run it once, fix any errors, and log each one in challenge_log.md.
+-- Status:   run in Oracle AI Database 26ai Free without errors.
 -- Note:     on the very first run the DROP lines give ORA-00942
 --           (table or view does not exist). That is expected.
 -- Rule:     any column change goes through the owner, so this file stays
